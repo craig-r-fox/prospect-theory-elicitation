@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prospect Theory Parameter Elicitation</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f8f9fa;
+    color: #1a1a2e;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+}
+
+#app {
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* Welcome & Instructions */
+.screen-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+.screen-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #1a1a2e;
+}
+.screen-header p.subtitle {
+    font-size: 16px;
+    color: #6b7280;
+}
+
+.info-box {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    line-height: 1.7;
+    font-size: 15px;
+    color: #374151;
+}
+.info-box h3 {
+    font-size: 17px;
+    margin-bottom: 12px;
+    color: #1a1a2e;
+}
+.info-box ul { padding-left: 20px; margin-top: 8px; }
+.info-box li { margin-bottom: 6px; }
+
+.btn {
+    display: inline-block;
+    padding: 14px 36px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.btn-primary {
+    background: #2563eb;
+    color: #fff;
+}
+.btn-primary:hover { background: #1d4ed8; }
+.btn-center { display: block; margin: 0 auto; }
+
+/* Progress bar */
+.progress-container {
+    background: #e5e7eb;
+    border-radius: 8px;
+    height: 8px;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    background: #2563eb;
+    border-radius: 8px;
+    transition: width 0.3s ease;
+}
+.trial-counter {
+    text-align: center;
+    font-size: 13px;
+    color: #9ca3af;
+    margin-bottom: 24px;
+}
+
+/* Trial screen */
+.question-text {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 28px;
+    color: #1a1a2e;
+}
+
+.options-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: stretch;
+}
+
+.option-card {
+    flex: 1;
+    max-width: 320px;
+    background: #fff;
+    border: 2px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 28px 20px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+.option-card:hover {
+    border-color: #2563eb;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12);
+    transform: translateY(-2px);
+}
+.option-card:active {
+    transform: translateY(0);
+}
+
+.option-label {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+}
+
+.option-amount {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1a1a2e;
+}
+.option-amount.gain { color: #059669; }
+.option-amount.loss { color: #dc2626; }
+
+.option-desc {
+    font-size: 14px;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+/* Pie chart for probability */
+.prob-visual {
+    width: 64px;
+    height: 64px;
+    position: relative;
+}
+
+.option-outcomes {
+    width: 100%;
+}
+.outcome-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 15px;
+}
+.outcome-row + .outcome-row {
+    border-top: 1px solid #f3f4f6;
+}
+.outcome-prob {
+    color: #6b7280;
+    font-size: 13px;
+    min-width: 50px;
+}
+.outcome-val {
+    font-weight: 600;
+}
+.outcome-val.gain { color: #059669; }
+.outcome-val.loss { color: #dc2626; }
+.outcome-val.zero { color: #9ca3af; }
+
+/* Block instruction overlay */
+.block-instruction {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+    text-align: center;
+}
+.block-instruction h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+.block-instruction p {
+    font-size: 15px;
+    color: #4b5563;
+    line-height: 1.6;
+    margin-bottom: 8px;
+}
+
+/* Results */
+.results-grid {
+    display: grid;
+    gap: 24px;
+}
+
+.param-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px;
+}
+.param-card h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.param-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.param-table td {
+    padding: 10px 12px;
+    font-size: 15px;
+    border-bottom: 1px solid #f3f4f6;
+}
+.param-table td:first-child {
+    font-weight: 600;
+    color: #374151;
+}
+.param-table td:nth-child(2) {
+    text-align: right;
+    font-weight: 700;
+    font-size: 18px;
+    color: #2563eb;
+}
+.param-table td:nth-child(3) {
+    text-align: right;
+    font-size: 13px;
+    color: #9ca3af;
+}
+
+.interpretation {
+    margin-top: 16px;
+    padding: 16px;
+    background: #f0f7ff;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #374151;
+}
+.interpretation p { margin-bottom: 6px; }
+.interpretation p:last-child { margin-bottom: 0; }
+
+.chart-container {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+.chart-container h3 {
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+.chart-container canvas {
+    max-width: 100%;
+    height: auto;
+}
+
+.warning-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #92400e;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .options-row { flex-direction: column; align-items: center; }
+    .option-card { max-width: 100%; width: 100%; }
+    .option-amount { font-size: 26px; }
+    .screen-header h1 { font-size: 22px; }
+    .question-text { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+    <!-- WELCOME SCREEN -->
+    <div id="screen-welcome" class="screen active">
+        <div class="screen-header">
+            <h1>Prospect Theory Profiler</h1>
+            <p class="subtitle">Discover how you evaluate risk, gains, and losses</p>
+        </div>
+        <div class="info-box">
+            <h3>What is this?</h3>
+            <p>This tool measures three aspects of how you make decisions under uncertainty:</p>
+            <ul>
+                <li><strong>Value sensitivity</strong> &mdash; how the subjective impact of gains and losses changes with magnitude</li>
+                <li><strong>Loss aversion</strong> &mdash; how much more losses hurt compared to equivalent gains</li>
+                <li><strong>Probability weighting</strong> &mdash; how you perceive probabilities (e.g., overweighting small chances)</li>
+            </ul>
+        </div>
+        <div class="info-box">
+            <h3>How it works</h3>
+            <p>You will answer about 45 simple choice questions across three short sections. Each question asks you to pick between two options. There are no right or wrong answers &mdash; just choose whichever option you genuinely prefer.</p>
+            <p>Imagine all amounts are real. The whole task takes about 5&ndash;8 minutes.</p>
+        </div>
+        <button class="btn btn-primary btn-center" onclick="startTask()">Begin</button>
+    </div>
+
+    <!-- BLOCK INSTRUCTION SCREEN -->
+    <div id="screen-block-instruction" class="screen">
+        <div class="block-instruction">
+            <h2 id="block-title"></h2>
+            <p id="block-desc"></p>
+        </div>
+        <button class="btn btn-primary btn-center" onclick="startBlock()">Continue</button>
+    </div>
+
+    <!-- TRIAL SCREEN -->
+    <div id="screen-trial" class="screen">
+        <div class="progress-container">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="trial-counter" id="trial-counter"></div>
+        <div class="question-text" id="question-text"></div>
+        <div class="options-row" id="options-row"></div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="screen-results" class="screen">
+        <div class="screen-header">
+            <h1>Your Results</h1>
+            <p class="subtitle">Estimated prospect theory parameters from your choices</p>
+        </div>
+        <div class="results-grid">
+            <div class="param-card">
+                <h2>Parameter Estimates</h2>
+                <table class="param-table" id="param-table"></table>
+                <div class="interpretation" id="interpretation"></div>
+                <div id="warning-area"></div>
+            </div>
+            <div class="chart-container">
+                <h3>Value Function v(x)</h3>
+                <canvas id="chart-value" width="600" height="420"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Probability Weighting Function w(p)</h3>
+                <canvas id="chart-weight" width="600" height="420"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// =============================================
+// STATE
+// =============================================
+const state = {
+    // Block A: gains CE at varying probabilities (all H=200)
+    blockA: [
+        { p: 0.10, H: 200, lo: 0, hi: 200, iter: 0, maxIter: 5, CE: null },
+        { p: 0.25, H: 200, lo: 0, hi: 200, iter: 0, maxIter: 5, CE: null },
+        { p: 0.50, H: 200, lo: 0, hi: 200, iter: 0, maxIter: 5, CE: null },
+        { p: 0.75, H: 200, lo: 0, hi: 200, iter: 0, maxIter: 5, CE: null },
+        { p: 0.90, H: 200, lo: 0, hi: 200, iter: 0, maxIter: 5, CE: null },
+    ],
+    // Block B: mixed gambles
+    blockB: [
+        { G: 100, lo: 10, hi: 100, iter: 0, maxIter: 5, L: null },
+        { G: 50,  lo: 5,  hi: 50,  iter: 0, maxIter: 5, L: null },
+    ],
+    // Block C: gains CE at p=0.50, varying H
+    blockC: [
+        { p: 0.50, H: 100, lo: 0, hi: 100, iter: 0, maxIter: 5, CE: null },
+        { p: 0.50, H: 500, lo: 0, hi: 500, iter: 0, maxIter: 5, CE: null },
+    ],
+
+    trialQueue: [],
+    currentTrialIdx: 0,
+    totalTrials: 0,
+    attentionResults: [],
+    responses: [],
+    results: { alpha: null, lambda: null, gamma: null },
+};
+
+// =============================================
+// UTILITY
+// =============================================
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+function fmt(x) {
+    return '$' + Math.round(x).toLocaleString();
+}
+
+function pctLabel(p) {
+    return Math.round(p * 100) + '%';
+}
+
+// =============================================
+// TRIAL QUEUE GENERATION
+// =============================================
+function buildTrialQueue() {
+    const queue = [];
+
+    // Block A: 5 sets x 5 iterations, interleaved round-robin
+    const aIndices = [0, 1, 2, 3, 4];
+    for (let iter = 0; iter < 5; iter++) {
+        const order = shuffle(aIndices);
+        for (const idx of order) {
+            queue.push({ block: 'A', setIdx: idx });
+        }
+        // Insert attention check after round 2 and round 4
+        if (iter === 2) {
+            queue.push({ block: 'ATTN', type: 'gain_dominant' });
+        }
+    }
+
+    // Block B: 2 sets x 5 iterations, interleaved
+    for (let iter = 0; iter < 5; iter++) {
+        const order = shuffle([0, 1]);
+        for (const idx of order) {
+            queue.push({ block: 'B', setIdx: idx });
+        }
+    }
+
+    // Attention check
+    queue.push({ block: 'ATTN', type: 'mixed_dominant' });
+
+    // Block C: 2 sets x 5 iterations, interleaved
+    for (let iter = 0; iter < 5; iter++) {
+        const order = shuffle([0, 1]);
+        for (const idx of order) {
+            queue.push({ block: 'C', setIdx: idx });
+        }
+    }
+
+    state.trialQueue = queue;
+    state.totalTrials = queue.length;
+}
+
+// =============================================
+// BLOCK INSTRUCTIONS
+// =============================================
+const blockInfo = {
+    A: {
+        title: 'Section 1 of 3: Lottery Choices',
+        desc: 'In each question, choose between receiving a guaranteed amount of money or playing a lottery with a chance of winning a larger amount. Pick whichever option you would genuinely prefer.'
+    },
+    B: {
+        title: 'Section 2 of 3: Coin-Flip Gambles',
+        desc: 'Now imagine being offered coin-flip gambles. If you accept, a fair coin is flipped: heads you win money, tails you lose money. Choose whether you would accept or decline each gamble.'
+    },
+    C: {
+        title: 'Section 3 of 3: More Lottery Choices',
+        desc: 'A few more lottery choices, similar to Section 1. Almost done!'
+    }
+};
+
+// =============================================
+// START / NAVIGATION
+// =============================================
+function startTask() {
+    buildTrialQueue();
+    state.currentTrialIdx = 0;
+    showBlockInstruction('A');
+}
+
+let currentBlockShown = null;
+
+function showBlockInstruction(block) {
+    currentBlockShown = block;
+    const info = blockInfo[block];
+    document.getElementById('block-title').textContent = info.title;
+    document.getElementById('block-desc').textContent = info.desc;
+    showScreen('screen-block-instruction');
+}
+
+function startBlock() {
+    showScreen('screen-trial');
+    presentCurrentTrial();
+}
+
+// =============================================
+// TRIAL PRESENTATION
+// =============================================
+function presentCurrentTrial() {
+    if (state.currentTrialIdx >= state.trialQueue.length) {
+        computeResults();
+        return;
+    }
+
+    const trial = state.trialQueue[state.currentTrialIdx];
+
+    // Check if we need a block instruction transition
+    if (trial.block !== 'ATTN') {
+        // Find the last real (non-ATTN) block
+        let prevBlock = null;
+        for (let i = state.currentTrialIdx - 1; i >= 0; i--) {
+            if (state.trialQueue[i].block !== 'ATTN') {
+                prevBlock = state.trialQueue[i].block;
+                break;
+            }
+        }
+        if (trial.block !== currentBlockShown && (prevBlock === null || prevBlock !== trial.block)) {
+            showBlockInstruction(trial.block);
+            return;
+        }
+    }
+
+    // Update progress
+    const pct = (state.currentTrialIdx / state.totalTrials) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('trial-counter').textContent =
+        `Question ${state.currentTrialIdx + 1} of ${state.totalTrials}`;
+
+    if (trial.block === 'ATTN') {
+        presentAttentionTrial(trial);
+    } else if (trial.block === 'A' || trial.block === 'C') {
+        presentGainTrial(trial);
+    } else if (trial.block === 'B') {
+        presentMixedTrial(trial);
+    }
+}
+
+function presentGainTrial(trial) {
+    const blockData = trial.block === 'A' ? state.blockA : state.blockC;
+    const s = blockData[trial.setIdx];
+    const X = Math.round((s.lo + s.hi) / 2);
+
+    document.getElementById('question-text').textContent = 'Which would you prefer?';
+
+    const container = document.getElementById('options-row');
+    container.innerHTML = `
+        <div class="option-card" onclick="handleGainChoice('${trial.block}', ${trial.setIdx}, 'sure')" role="button" tabindex="0">
+            <div class="option-label">Option A</div>
+            <div class="option-amount gain">${fmt(X)}</div>
+            <div class="option-desc">for sure</div>
+        </div>
+        <div class="option-card" onclick="handleGainChoice('${trial.block}', ${trial.setIdx}, 'gamble')" role="button" tabindex="0">
+            <div class="option-label">Option B</div>
+            ${drawPieSVG(s.p)}
+            <div class="option-outcomes">
+                <div class="outcome-row">
+                    <span class="outcome-prob">${pctLabel(s.p)}</span>
+                    <span class="outcome-val gain">${fmt(s.H)}</span>
+                </div>
+                <div class="outcome-row">
+                    <span class="outcome-prob">${pctLabel(1 - s.p)}</span>
+                    <span class="outcome-val zero">$0</span>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function presentMixedTrial(trial) {
+    const s = state.blockB[trial.setIdx];
+    const L = Math.round((s.lo + s.hi) / 2);
+
+    document.getElementById('question-text').textContent = 'Would you accept this coin-flip gamble?';
+
+    const container = document.getElementById('options-row');
+    container.innerHTML = `
+        <div class="option-card" onclick="handleMixedChoice(${trial.setIdx}, 'accept')" role="button" tabindex="0">
+            <div class="option-label">Accept</div>
+            ${drawPieSVG(0.5)}
+            <div class="option-outcomes">
+                <div class="outcome-row">
+                    <span class="outcome-prob">50%</span>
+                    <span class="outcome-val gain">Win ${fmt(s.G)}</span>
+                </div>
+                <div class="outcome-row">
+                    <span class="outcome-prob">50%</span>
+                    <span class="outcome-val loss">Lose ${fmt(L)}</span>
+                </div>
+            </div>
+        </div>
+        <div class="option-card" onclick="handleMixedChoice(${trial.setIdx}, 'decline')" role="button" tabindex="0">
+            <div class="option-label">Decline</div>
+            <div class="option-amount" style="color:#6b7280;">$0</div>
+            <div class="option-desc">No gamble &mdash; keep what you have</div>
+        </div>
+    `;
+}
+
+function presentAttentionTrial(trial) {
+    document.getElementById('question-text').textContent = 'Which would you prefer?';
+    const container = document.getElementById('options-row');
+
+    if (trial.type === 'gain_dominant') {
+        // $200 for sure vs 50% chance of $200 or $0 — sure thing dominates
+        container.innerHTML = `
+            <div class="option-card" onclick="handleAttention('${trial.type}', 'correct')" role="button" tabindex="0">
+                <div class="option-label">Option A</div>
+                <div class="option-amount gain">$200</div>
+                <div class="option-desc">for sure</div>
+            </div>
+            <div class="option-card" onclick="handleAttention('${trial.type}', 'wrong')" role="button" tabindex="0">
+                <div class="option-label">Option B</div>
+                ${drawPieSVG(0.5)}
+                <div class="option-outcomes">
+                    <div class="outcome-row">
+                        <span class="outcome-prob">50%</span>
+                        <span class="outcome-val gain">$200</span>
+                    </div>
+                    <div class="outcome-row">
+                        <span class="outcome-prob">50%</span>
+                        <span class="outcome-val zero">$0</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    } else {
+        // Accept 50/50 win $100 lose $0 vs decline — accept dominates
+        container.innerHTML = `
+            <div class="option-card" onclick="handleAttention('${trial.type}', 'correct')" role="button" tabindex="0">
+                <div class="option-label">Accept</div>
+                ${drawPieSVG(0.5)}
+                <div class="option-outcomes">
+                    <div class="outcome-row">
+                        <span class="outcome-prob">50%</span>
+                        <span class="outcome-val gain">Win $100</span>
+                    </div>
+                    <div class="outcome-row">
+                        <span class="outcome-prob">50%</span>
+                        <span class="outcome-val zero">Lose $0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="option-card" onclick="handleAttention('${trial.type}', 'wrong')" role="button" tabindex="0">
+                <div class="option-label">Decline</div>
+                <div class="option-amount" style="color:#6b7280;">$0</div>
+                <div class="option-desc">No gamble</div>
+            </div>
+        `;
+    }
+}
+
+// =============================================
+// SVG PIE CHART FOR PROBABILITY
+// =============================================
+function drawPieSVG(p) {
+    // Simple SVG pie chart showing probability p as filled portion
+    const r = 28;
+    const cx = 32, cy = 32;
+    const angle = p * 2 * Math.PI - Math.PI / 2;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    const largeArc = p > 0.5 ? 1 : 0;
+
+    // Start from top (12 o'clock)
+    const startX = cx;
+    const startY = cy - r;
+
+    let path;
+    if (p >= 1) {
+        path = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2563eb" opacity="0.15" stroke="#2563eb" stroke-width="2"/>`;
+    } else if (p <= 0) {
+        path = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e5e7eb" stroke-width="2"/>`;
+    } else {
+        path = `
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e5e7eb" stroke-width="2"/>
+            <path d="M ${cx} ${cy} L ${startX} ${startY} A ${r} ${r} 0 ${largeArc} 1 ${x} ${y} Z"
+                  fill="#2563eb" opacity="0.15" stroke="#2563eb" stroke-width="2"/>
+        `;
+    }
+
+    return `<svg width="64" height="64" viewBox="0 0 64 64" class="prob-visual">${path}</svg>`;
+}
+
+// =============================================
+// CHOICE HANDLERS
+// =============================================
+function handleGainChoice(block, setIdx, choice) {
+    const blockData = block === 'A' ? state.blockA : state.blockC;
+    const s = blockData[setIdx];
+    const X = Math.round((s.lo + s.hi) / 2);
+
+    state.responses.push({ block, setIdx, iter: s.iter, value: X, choice, ts: Date.now() });
+
+    if (choice === 'sure') {
+        s.hi = X; // CE < X
+    } else {
+        s.lo = X; // CE > X
+    }
+    s.iter++;
+
+    if (s.iter >= s.maxIter) {
+        s.CE = (s.lo + s.hi) / 2;
+    }
+
+    state.currentTrialIdx++;
+    presentCurrentTrial();
+}
+
+function handleMixedChoice(setIdx, choice) {
+    const s = state.blockB[setIdx];
+    const L = Math.round((s.lo + s.hi) / 2);
+
+    state.responses.push({ block: 'B', setIdx, iter: s.iter, value: L, choice, ts: Date.now() });
+
+    if (choice === 'accept') {
+        s.lo = L; // Accepts at this loss, raise it
+    } else {
+        s.hi = L; // Rejects, lower it
+    }
+    s.iter++;
+
+    if (s.iter >= s.maxIter) {
+        s.L = (s.lo + s.hi) / 2;
+    }
+
+    state.currentTrialIdx++;
+    presentCurrentTrial();
+}
+
+function handleAttention(type, result) {
+    state.attentionResults.push({ type, result });
+    state.currentTrialIdx++;
+    presentCurrentTrial();
+}
+
+// =============================================
+// PARAMETER ESTIMATION
+// =============================================
+function computeResults() {
+    // Gather CE data from Blocks A and C
+    const ceData = [];
+    for (const s of state.blockA) {
+        if (s.CE !== null) ceData.push({ p: s.p, H: s.H, CE: s.CE });
+    }
+    for (const s of state.blockC) {
+        if (s.CE !== null) ceData.push({ p: s.p, H: s.H, CE: s.CE });
+    }
+
+    // Joint fit alpha and gamma via grid search
+    const { alpha, gamma } = fitAlphaGamma(ceData);
+
+    // Compute lambda from mixed gambles
+    const lambdas = [];
+    for (const s of state.blockB) {
+        if (s.L !== null && s.L > 0) {
+            const lam = Math.pow(s.G / s.L, alpha);
+            lambdas.push(lam);
+        }
+    }
+    let lambda = lambdas.length > 0
+        ? lambdas.reduce((a, b) => a + b, 0) / lambdas.length
+        : 2.25;
+
+    // Clamp to plausible ranges
+    const clampedAlpha = Math.max(0.10, Math.min(1.50, alpha));
+    const clampedGamma = Math.max(0.20, Math.min(2.00, gamma));
+    const clampedLambda = Math.max(0.50, Math.min(10.0, lambda));
+
+    state.results = { alpha: clampedAlpha, lambda: clampedLambda, gamma: clampedGamma };
+
+    showResults();
+}
+
+function fitAlphaGamma(ceData) {
+    if (ceData.length === 0) return { alpha: 0.88, gamma: 0.61 };
+
+    let bestAlpha = 0.88, bestGamma = 0.61, bestSSE = Infinity;
+
+    // Prelec weighting function
+    function w(p, g) {
+        if (p <= 0) return 0;
+        if (p >= 1) return 1;
+        return Math.exp(-Math.pow(-Math.log(p), g));
+    }
+
+    function sse(a, g) {
+        let sum = 0;
+        for (const d of ceData) {
+            const wp = w(d.p, g);
+            if (wp <= 0 || a <= 0) { sum += 1e12; continue; }
+            const cePred = Math.pow(wp, 1 / a) * d.H;
+            sum += (d.CE - cePred) ** 2;
+        }
+        return sum;
+    }
+
+    // Coarse grid search
+    for (let a = 0.10; a <= 1.50; a += 0.02) {
+        for (let g = 0.20; g <= 2.00; g += 0.02) {
+            const s = sse(a, g);
+            if (s < bestSSE) {
+                bestSSE = s;
+                bestAlpha = a;
+                bestGamma = g;
+            }
+        }
+    }
+
+    // Fine grid refinement
+    const a0 = bestAlpha, g0 = bestGamma;
+    for (let a = a0 - 0.04; a <= a0 + 0.04; a += 0.002) {
+        for (let g = g0 - 0.04; g <= g0 + 0.04; g += 0.002) {
+            if (a < 0.05 || g < 0.05) continue;
+            const s = sse(a, g);
+            if (s < bestSSE) {
+                bestSSE = s;
+                bestAlpha = a;
+                bestGamma = g;
+            }
+        }
+    }
+
+    return { alpha: bestAlpha, gamma: bestGamma };
+}
+
+// =============================================
+// RESULTS DISPLAY
+// =============================================
+function showResults() {
+    const { alpha, lambda, gamma } = state.results;
+
+    // Parameter table
+    const table = document.getElementById('param-table');
+    table.innerHTML = `
+        <tr>
+            <td>Value curvature (&alpha;)</td>
+            <td>${alpha.toFixed(2)}</td>
+            <td>typical: 0.88</td>
+        </tr>
+        <tr>
+            <td>Loss aversion (&lambda;)</td>
+            <td>${lambda.toFixed(2)}</td>
+            <td>typical: 2.25</td>
+        </tr>
+        <tr>
+            <td>Probability weighting (&gamma;)</td>
+            <td>${gamma.toFixed(2)}</td>
+            <td>typical: 0.61</td>
+        </tr>
+    `;
+
+    // Interpretations
+    const interp = document.getElementById('interpretation');
+    let html = '';
+    if (alpha < 0.95) {
+        html += `<p><strong>Diminishing sensitivity:</strong> Your &alpha; of ${alpha.toFixed(2)} means the difference between $0 and $100 feels larger to you than the difference between $400 and $500. This is typical of most people.</p>`;
+    } else if (alpha > 1.05) {
+        html += `<p><strong>Increasing sensitivity:</strong> Your &alpha; of ${alpha.toFixed(2)} suggests you are relatively more sensitive to changes at larger magnitudes.</p>`;
+    } else {
+        html += `<p><strong>Near-linear valuation:</strong> Your &alpha; of ${alpha.toFixed(2)} is close to 1, meaning you value outcomes roughly proportionally to their dollar amounts.</p>`;
+    }
+
+    if (lambda > 1.2) {
+        html += `<p><strong>Loss averse:</strong> Losses feel about ${lambda.toFixed(1)}x as painful as equivalent gains feel good. ${lambda > 3 ? 'You are quite strongly loss averse.' : 'This is in the typical range.'}</p>`;
+    } else if (lambda < 0.8) {
+        html += `<p><strong>Loss seeking:</strong> Your &lambda; of ${lambda.toFixed(2)} suggests you are relatively unbothered by losses, or may even seek them in some contexts.</p>`;
+    } else {
+        html += `<p><strong>Balanced loss sensitivity:</strong> Your &lambda; is near 1, meaning gains and losses carry roughly equal weight for you.</p>`;
+    }
+
+    if (gamma < 0.85) {
+        html += `<p><strong>Probability distortion:</strong> Your &gamma; of ${gamma.toFixed(2)} means you tend to overweight small probabilities (making unlikely events feel more possible) and underweight large probabilities.</p>`;
+    } else if (gamma > 1.15) {
+        html += `<p><strong>Reverse probability distortion:</strong> Your &gamma; of ${gamma.toFixed(2)} suggests you underweight small probabilities and overweight large ones.</p>`;
+    } else {
+        html += `<p><strong>Near-linear probability weighting:</strong> You perceive probabilities roughly as they are, without much distortion.</p>`;
+    }
+    interp.innerHTML = html;
+
+    // Warnings
+    const warningArea = document.getElementById('warning-area');
+    const failedAttn = state.attentionResults.filter(r => r.result === 'wrong');
+    if (failedAttn.length > 0) {
+        warningArea.innerHTML = `<div class="warning-box">Note: You answered ${failedAttn.length} of ${state.attentionResults.length} attention-check question(s) in an unexpected way. The parameter estimates may be less reliable.</div>`;
+    }
+
+    showScreen('screen-results');
+
+    // Draw charts
+    drawValueChart(alpha, lambda);
+    drawWeightChart(gamma);
+}
+
+// =============================================
+// CHART: VALUE FUNCTION
+// =============================================
+function drawValueChart(alpha, lambda) {
+    const canvas = document.getElementById('chart-value');
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = 600 * dpr;
+    canvas.height = 420 * dpr;
+    canvas.style.width = '600px';
+    canvas.style.height = '420px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const W = 600, H = 420;
+    const margin = { top: 30, right: 30, bottom: 50, left: 65 };
+    const pW = W - margin.left - margin.right;
+    const pH = H - margin.top - margin.bottom;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const xMin = -500, xMax = 500;
+    // Compute value range
+    const vPlus = Math.pow(xMax, alpha);
+    const vMinus = -lambda * Math.pow(-xMin, alpha);
+    const vPad = 0.1;
+    const yMin = vMinus * (1 + vPad);
+    const yMax = vPlus * (1 + vPad);
+
+    function toX(x) { return margin.left + (x - xMin) / (xMax - xMin) * pW; }
+    function toY(v) { return margin.top + (1 - (v - yMin) / (yMax - yMin)) * pH; }
+
+    // Grid lines
+    ctx.strokeStyle = '#f0f0f0';
+    ctx.lineWidth = 1;
+    const xTicks = [-400, -200, 0, 200, 400];
+    for (const xt of xTicks) {
+        ctx.beginPath();
+        ctx.moveTo(toX(xt), margin.top);
+        ctx.lineTo(toX(xt), margin.top + pH);
+        ctx.stroke();
+    }
+    // y grid: find nice ticks
+    const yRange = yMax - yMin;
+    const yStep = niceStep(yRange, 6);
+    for (let yt = Math.ceil(yMin / yStep) * yStep; yt <= yMax; yt += yStep) {
+        ctx.beginPath();
+        ctx.moveTo(margin.left, toY(yt));
+        ctx.lineTo(margin.left + pW, toY(yt));
+        ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = '#555';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(toX(xMin), toY(0));
+    ctx.lineTo(toX(xMax), toY(0));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(yMin));
+    ctx.lineTo(toX(0), toY(yMax));
+    ctx.stroke();
+
+    // Reference line v(x) = x (dashed, risk-neutral and loss-neutral)
+    ctx.strokeStyle = '#bbb';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    for (let px = 0; px <= pW; px += 2) {
+        const x = xMin + (px / pW) * (xMax - xMin);
+        const py = toY(x);
+        if (px === 0) ctx.moveTo(margin.left + px, py);
+        else ctx.lineTo(margin.left + px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Value function curve
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let px = 0; px <= pW; px++) {
+        const x = xMin + (px / pW) * (xMax - xMin);
+        let v;
+        if (x >= 0) {
+            v = Math.pow(x, alpha);
+        } else {
+            v = -lambda * Math.pow(-x, alpha);
+        }
+        if (px === 0) ctx.moveTo(margin.left + px, toY(v));
+        else ctx.lineTo(margin.left + px, toY(v));
+    }
+    ctx.stroke();
+
+    // Axis labels
+    ctx.fillStyle = '#333';
+    ctx.font = '13px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    for (const xt of xTicks) {
+        if (xt === 0) continue;
+        ctx.fillText(xt.toString(), toX(xt), margin.top + pH + 20);
+    }
+    ctx.fillText('Outcome (x)', W / 2, H - 8);
+
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let yt = Math.ceil(yMin / yStep) * yStep; yt <= yMax; yt += yStep) {
+        const label = Math.round(yt);
+        if (label === 0) continue;
+        ctx.fillText(label.toString(), margin.left - 8, toY(yt));
+    }
+
+    ctx.save();
+    ctx.translate(14, H / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Subjective Value v(x)', 0, 0);
+    ctx.restore();
+
+    // Legend
+    ctx.font = '12px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const legX = margin.left + 12, legY = margin.top + 16;
+
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(legX, legY); ctx.lineTo(legX + 24, legY); ctx.stroke();
+    ctx.fillStyle = '#333';
+    ctx.fillText(`v(x): α=${alpha.toFixed(2)}, λ=${lambda.toFixed(2)}`, legX + 30, legY);
+
+    ctx.strokeStyle = '#bbb';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(legX, legY + 18); ctx.lineTo(legX + 24, legY + 18); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillText('v(x) = x (risk neutral)', legX + 30, legY + 18);
+}
+
+// =============================================
+// CHART: WEIGHTING FUNCTION
+// =============================================
+function drawWeightChart(gamma) {
+    const canvas = document.getElementById('chart-weight');
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = 600 * dpr;
+    canvas.height = 420 * dpr;
+    canvas.style.width = '600px';
+    canvas.style.height = '420px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const W = 600, H = 420;
+    const margin = { top: 30, right: 30, bottom: 50, left: 55 };
+    const pW = W - margin.left - margin.right;
+    const pH = H - margin.top - margin.bottom;
+
+    ctx.clearRect(0, 0, W, H);
+
+    function toX(p) { return margin.left + p * pW; }
+    function toY(w) { return margin.top + (1 - w) * pH; }
+
+    // Grid
+    ctx.strokeStyle = '#f0f0f0';
+    ctx.lineWidth = 1;
+    for (let t = 0; t <= 1; t += 0.25) {
+        ctx.beginPath(); ctx.moveTo(toX(t), margin.top); ctx.lineTo(toX(t), margin.top + pH); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(margin.left, toY(t)); ctx.lineTo(margin.left + pW, toY(t)); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = '#555';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(toX(0), toY(0)); ctx.lineTo(toX(1), toY(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(toX(0), toY(0)); ctx.lineTo(toX(0), toY(1)); ctx.stroke();
+    // Box the plot
+    ctx.beginPath(); ctx.moveTo(toX(1), toY(0)); ctx.lineTo(toX(1), toY(1)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(toX(0), toY(1)); ctx.lineTo(toX(1), toY(1)); ctx.stroke();
+
+    // Diagonal reference w(p) = p
+    ctx.strokeStyle = '#bbb';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(0));
+    ctx.lineTo(toX(1), toY(1));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Prelec weighting function
+    function wFn(p) {
+        if (p <= 0) return 0;
+        if (p >= 1) return 1;
+        return Math.exp(-Math.pow(-Math.log(p), gamma));
+    }
+
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    let first = true;
+    for (let px = 0; px <= pW; px++) {
+        const p = Math.max(0.001, px / pW);
+        const wp = wFn(p);
+        if (first) { ctx.moveTo(toX(p), toY(wp)); first = false; }
+        else ctx.lineTo(toX(p), toY(wp));
+    }
+    ctx.stroke();
+
+    // Plot empirical data points from Block A
+    const alpha = state.results.alpha;
+    ctx.fillStyle = '#dc2626';
+    for (const s of state.blockA) {
+        if (s.CE === null) continue;
+        // Implied w(p) = (CE/H)^alpha
+        const impliedW = Math.pow(s.CE / s.H, alpha);
+        if (impliedW >= 0 && impliedW <= 1.2) {
+            ctx.beginPath();
+            ctx.arc(toX(s.p), toY(Math.min(1, impliedW)), 5, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+    }
+
+    // Labels
+    ctx.fillStyle = '#333';
+    ctx.font = '13px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let t = 0; t <= 1; t += 0.25) {
+        ctx.fillText(t.toFixed(2), toX(t), margin.top + pH + 8);
+    }
+    ctx.fillText('Objective Probability (p)', W / 2, H - 8);
+
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let t = 0; t <= 1; t += 0.25) {
+        ctx.fillText(t.toFixed(2), margin.left - 8, toY(t));
+    }
+
+    ctx.save();
+    ctx.translate(14, H / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Decision Weight w(p)', 0, 0);
+    ctx.restore();
+
+    // Legend
+    ctx.font = '12px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const legX = margin.left + 12, legY = margin.top + 16;
+
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(legX, legY); ctx.lineTo(legX + 24, legY); ctx.stroke();
+    ctx.fillStyle = '#333';
+    ctx.fillText(`w(p): γ=${gamma.toFixed(2)}`, legX + 30, legY);
+
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.arc(legX + 12, legY + 18, 4, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.fillText('Your implied weights', legX + 30, legY + 18);
+
+    ctx.strokeStyle = '#bbb';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(legX, legY + 36); ctx.lineTo(legX + 24, legY + 36); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillText('w(p) = p (no distortion)', legX + 30, legY + 36);
+}
+
+// =============================================
+// HELPERS
+// =============================================
+function niceStep(range, targetTicks) {
+    const rough = range / targetTicks;
+    const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+    const residual = rough / mag;
+    let nice;
+    if (residual <= 1.5) nice = 1;
+    else if (residual <= 3) nice = 2;
+    else if (residual <= 7) nice = 5;
+    else nice = 10;
+    return nice * mag;
+}
+
+// Keyboard support for option cards
+document.addEventListener('keydown', (e) => {
+    if (e.key === '1' || e.key === 'a' || e.key === 'A') {
+        const cards = document.querySelectorAll('.option-card');
+        if (cards.length > 0) cards[0].click();
+    }
+    if (e.key === '2' || e.key === 'b' || e.key === 'B') {
+        const cards = document.querySelectorAll('.option-card');
+        if (cards.length > 1) cards[1].click();
+    }
+});
+</script>
+</body>
+</html>
